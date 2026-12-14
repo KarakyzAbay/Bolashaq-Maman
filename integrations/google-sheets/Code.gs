@@ -114,7 +114,16 @@ function replaceAll(d) {
 function setup() {
   const ss = SpreadsheetApp.getActive();
   ss.setSpreadsheetTimeZone(TZ);
+  // Формулы дашборда записаны с запятыми (английский синтаксис). В русских региональных настройках
+  // разделитель аргументов — «;», и такие формулы дают #ERROR!. Английские настройки таблицы это исключают;
+  // меню и интерфейс Google Таблиц остаются на языке аккаунта.
+  ss.setSpreadsheetLocale('en_US');
+  SpreadsheetApp.flush();
   ['users', 'events', 'leads', 'profs'].forEach(sheet);
+  // Пустой лист по умолчанию («Лист1» / «Sheet1») не нужен
+  ss.getSheets().forEach(sh => {
+    if (/^(Лист|Sheet)\s?\d+$/.test(sh.getName()) && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh);
+  });
   formatDates();
   buildDashboard();
   EDITORS.forEach(email => { try { ss.addEditor(email); } catch (e) { Logger.log('Не удалось добавить ' + email + ': ' + e); } });
@@ -123,8 +132,10 @@ function setup() {
   let secret = props.getProperty('SECRET');
   if (!secret) { secret = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('SECRET', secret); }
   Logger.log('SHEETS_SECRET = ' + secret);
+  const bad = checkDashboard();
   try {
-    SpreadsheetApp.getUi().alert('Готово!\n\nСекретный ключ (SHEETS_SECRET):\n' + secret +
+    SpreadsheetApp.getUi().alert((bad.length ? '⚠️ В дашборде остались ошибки: ' + bad.slice(0, 10).join(', ') : '✅ Дашборд построен без ошибок.') +
+      '\n\nСекретный ключ (SHEETS_SECRET):\n' + secret +
       '\n\nТеперь: Развернуть → Новое развёртывание → Веб-приложение (запуск от имени: я, доступ: все) и передайте адрес …/exec и этот ключ разработчику.');
   } catch (e) { /* запуск без интерфейса — ключ в журнале выполнения */ }
 }
@@ -218,6 +229,16 @@ function buildDashboard() {
 }
 
 function columnLetter(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+/* Проверка дашборда: Выполнить → checkDashboard — в журнале будут адреса ячеек с ошибками (пусто = ошибок нет). */
+function checkDashboard() {
+  SpreadsheetApp.flush();
+  const sh = SpreadsheetApp.getActive().getSheetByName('Дашборд');
+  const vals = sh.getDataRange().getDisplayValues(), bad = [];
+  vals.forEach((row, r) => row.forEach((v, c) => { if (/^#(ERROR|REF|NAME|VALUE|N\/A|DIV)/.test(v)) bad.push(sh.getRange(r + 1, c + 1).getA1Notation() + ' ' + v); }));
+  Logger.log(bad.length ? 'Ошибки: ' + bad.join(', ') : 'Ошибок нет ✓');
+  return bad;
+}
 
 /* Тест из редактора: Выполнить → testWrite — в листе «События» появится строка. */
 function testWrite() { appendRow('events', { type: 'test', payload: 'проверка из Apps Script', ts: new Date().toISOString() }); }
