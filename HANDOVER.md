@@ -9,7 +9,8 @@
 | Код | GitHub, репозиторий `KarakyzAbay/Bolashaq-Maman` | репозиторий целиком |
 | Хостинг сайта | Cloudflare Pages, проект `bolashaqmaman` (адрес https://bolashaqmaman.pages.dev) — в Cloudflare-аккаунте Бауыржана | проект или его копию в аккаунте нового владельца |
 | База данных | Cloudflare D1 `bolashaq-db` (там же) — пользователи, заявки, события аналитики | базу целиком (экспорт → импорт) |
-| Секреты | Cloudflare Pages → Variables and Secrets: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, по желанию `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Старый `ADMIN_KEY` больше не используется | **не передаются** — новый владелец задаёт свои |
+| Секреты | Cloudflare Pages → Variables and Secrets: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SHEETS_WEBHOOK_URL`, `SHEETS_SECRET`, по желанию `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Старый `ADMIN_KEY` больше не используется | **не передаются** — новый владелец задаёт свои |
+| Google-таблица аналитики | Google-аккаунт того, кто её создал (см. `integrations/google-sheets/README.md`) | «Настройки доступа» → сделать нового владельца **владельцем** таблицы (или создать свою таблицу по инструкции и задать новые `SHEETS_*`) |
 | Контакты на сайте | `site/js/config.js` (телефон, WhatsApp, Telegram, команда, Kaspi) | новый владелец меняет на свои |
 | Документы | `REPORT_TSIS4.md`, оферта и политика в `site/js/legal.js` | вместе с кодом |
 

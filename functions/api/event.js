@@ -2,10 +2,11 @@
 // Если пользователь вошёл, событие привязывается к его аккаунту (user_id из сессии, не из запроса).
 // register и login пишет только сервер, клиент их отправить не может.
 import { currentUser, readJson } from "../../server/auth.js";
+import { sheetsPush } from "../../server/sheets.js";
 
 const TYPES = new Set([
   "visit", "psy_start", "psy_done", "career_start", "career_done", "results_view", "order_open", "order_sent",
-  "page_view", "profession_view", "comparison", "search"
+  "page_view", "profession_view", "comparison", "search", "lang"
 ]);
 
 export async function onRequestPost(context) {
@@ -20,5 +21,6 @@ export async function onRequestPost(context) {
   const user = await currentUser(context);
   await env.DB.prepare("INSERT INTO events (type, sid, user_id, payload) VALUES (?, ?, ?, ?)")
     .bind(type, sid, user ? user.id : null, payload).run();
+  if (!user || user.role !== "admin") sheetsPush(context, "event", { type, user_id: user ? user.id : "", email: user ? user.email : "", payload: payload || "", sid });
   return new Response(null, { status: 204 });
 }

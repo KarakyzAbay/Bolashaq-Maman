@@ -39,6 +39,21 @@
 - Дизайн: палитра из CSS-переменных (`--primary` синий, `--accent` жёлтый, `--navy`, `--mint` только для «совпадения»/плюсов); не добавлять новые случайные цвета. Mobile first: основной текст ≥16px, проверять на 375px и ≥1060px (брейкпоинт таб-бара). Кнопки — существующие классы `.btn .btn-primary/.btn-light/.btn-accent/.btn-ghost`.
 - Тексты о зарплатах, баллах ЕНТ и вузах — ориентиры; при изменении фактов указывай источник и обновляй `UPDATED` в `app.js`.
 
+## Языки (ru / kk / en)
+- `site/js/i18n.js` — выбор языка (`?lang=` → `localStorage bm_lang` → язык браузера → ru), переключатель (`<div data-lang-switch>`), функция перевода `I18N.t`. В `app.js` она называется **`tr`** (имя `t` занято локальными переменными).
+- Перевод интерфейса в стиле gettext: **ключ — русская строка**. Словари: `site/js/i18n/kk.js`, `site/js/i18n/en.js` (`window.I18N_DICT`). Подстановки: `tr("от {n} лет", { n })`. Статичный HTML размечается `data-i18n` (текст), `data-i18n-html` (HTML), `data-i18n-attr="placeholder,aria-label"`.
+- Данные переведены целиком: `site/js/data/kk/*.js`, `site/js/data/en/*.js` — **та же структура и те же id/числа**, что у русских `site/js/data/*.js`; подключаются через `I18N.writeData([...])`. Оферта и политика: `site/js/legal.js` (ru), `site/js/i18n/legal-kk.js`, `legal-en.js`.
+- **Добавил/изменил русский текст — добавь перевод в оба словаря** (иначе покажется русский). Изменил данные — правь все три версии. Проверки: `node scripts/check-i18n.mjs kk|en` (данные), `node scripts/check-dict.mjs kk|en <keys.json>` (словари).
+- Админка (`/admin`) и текст заявки, уходящий команде в WhatsApp, остаются на русском.
+
+## Личный кабинет
+- `/app#/profile` — имя, email, дата регистрации, результаты тестов, избранное, «Мои заявки», активность. API: `GET /api/me/profile`, `POST /api/me/favorites` (`{id,on}` или `{ids}`), `PUT /api/me/results`.
+- Избранное (★) и ответы тестов хранятся в аккаунте (таблицы `favorites`, `user_results`), `localStorage` — кеш; при входе `syncAccount()` объединяет данные устройства и аккаунта.
+
+## Google-таблица
+- `server/sheets.js` → веб-приложение Apps Script (`integrations/google-sheets/Code.gs`, инструкция — `README.md` там же). Секреты `SHEETS_WEBHOOK_URL`, `SHEETS_SECRET`; без них отправка выключена. Отправка фоновая (`waitUntil`), ошибки Google не ломают сайт.
+- Пишутся: пользователи (upsert по id), события, заявки (upsert по id, статус из админки), избранное, код интересов. Админка: «Выгрузить всё в таблицу» (`POST /api/admin/sheets-sync`) перезаписывает листы из базы.
+
 ## Аналитика
 Таблица `events (type, sid, user_id, payload, created_at)`. Сервер пишет `register`, `login`; клиент через `track(type, once, payload)` — `visit`, `page_view` (payload = маршрут), `profession_view` (id профессии), `comparison` (id через `|`, отсортированы), `search` (запрос), а также воронку тестов `psy_start/psy_done/career_start/career_done/results_view/order_open/order_sent`. Новый тип события добавляй в белый список `TYPES` в `functions/api/event.js`. Админы исключаются из статистики. Дни считаются по времени Казахстана (UTC+5).
 

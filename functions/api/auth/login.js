@@ -3,6 +3,7 @@ import {
   json, readJson, normEmail, EMAIL_RE, hashPassword, verifyPassword, safeEqual, createSession, sessionCookie,
   clientKey, attemptsCount, addAttempt, clearAttempts, adminEmail, ensureAdmin, logEvent, nowSec
 } from "../../../server/auth.js";
+import { sheetsPush } from "../../../server/sheets.js";
 
 const WRONG = "Неверный email или пароль";
 const WINDOW = 15 * 60;            // окно rate limit — 15 минут
@@ -10,7 +11,8 @@ const MAX_PER_EMAIL = 5;           // неудачных попыток на о�
 const MAX_PER_IP = 20;             // неудачных попыток с одного IP
 const DUMMY_SALT = "00112233445566778899aabbccddeeff";
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   if (!env.DB) return json({ error: "База данных не подключена. Попробуйте позже." }, 503);
   const d = await readJson(request);
   if (!d) return json({ error: "Некорректный запрос" }, 400);
@@ -50,6 +52,10 @@ export async function onRequestPost({ request, env }) {
   ]);
   const token = await createSession(env, u.id);
   await logEvent(env, { type: "login", userId: u.id });
+  if (u.role !== "admin") {
+    sheetsPush(context, "user", { id: u.id, name: u.name, email: u.email, role: u.role, last_login_at: new Date().toISOString() });
+    sheetsPush(context, "event", { type: "login", user_id: u.id, email: u.email });
+  }
   return json(
     { ok: true, user: { name: u.name, email: u.email, role: u.role }, redirect: u.role === "admin" ? "/admin" : "/app" },
     200, { "Set-Cookie": sessionCookie(token) }

@@ -138,8 +138,32 @@ function leadsCsv() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/* ---------- Google-таблица ---------- */
+async function loadSheets() {
+  const st = $("#sheetsStatus"), btn = $("#sheetsSync");
+  try {
+    const d = await api("/api/admin/sheets-sync");
+    btn.disabled = !d.enabled;
+    st.innerHTML = d.enabled
+      ? "✅ Подключена. Регистрации, входы, события, избранное и заявки отправляются в таблицу сразу. Кнопка «Выгрузить всё» перезаписывает листы актуальными данными из базы (последние 5000 событий)."
+      : "⚪ Не подключена. Настройка — в файле <code>integrations/google-sheets/README.md</code>: создать таблицу, вставить скрипт, задать секреты <code>SHEETS_WEBHOOK_URL</code> и <code>SHEETS_SECRET</code>.";
+  } catch (e) { st.textContent = "Не удалось проверить: " + e.message; }
+}
+async function syncSheets() {
+  const btn = $("#sheetsSync"), st = $("#sheetsStatus");
+  btn.disabled = true; btn.textContent = "Выгружаем…";
+  try {
+    const professions = (window.PROF || []).map(p => [p.id, p.name]);
+    const d = await api("/api/admin/sheets-sync", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ professions }) });
+    toast(`Готово: пользователей ${d.users}, заявок ${d.leads}, событий ${d.events}`);
+    st.textContent = `✅ Выгружено ${new Date().toLocaleString("ru-RU", { timeZone: TZ })}: пользователей ${d.users}, заявок ${d.leads}, событий ${d.events}.`;
+  } catch (e) { toast(e.message); }
+  btn.disabled = false; btn.textContent = "⇪ Выгрузить всё в таблицу";
+}
+$("#sheetsSync").addEventListener("click", syncSheets);
+
 /* ---------- управление ---------- */
-function refreshAll() { loadStats(); loadUsers(); loadLeads(); }
+function refreshAll() { loadStats(); loadUsers(); loadLeads(); loadSheets(); }
 $("#period").addEventListener("change", e => { state.days = +e.target.value; loadStats(); loadLeads(); });
 $("#refresh").addEventListener("click", refreshAll);
 let lastChart = null, rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (lastChart) renderChart(lastChart); }, 200); });

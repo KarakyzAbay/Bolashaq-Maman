@@ -3,6 +3,7 @@
 // POST /api/admin/leads {id, status} — сменить статус заявки
 import { json, readJson } from "../../../server/auth.js";
 import { requireAdmin, periodDays } from "../../../server/admin.js";
+import { sheetsPush } from "../../../server/sheets.js";
 
 const STATUSES = new Set(["new", "contacted", "paid", "done", "rejected"]);
 
@@ -25,5 +26,6 @@ export async function onRequestPost(context) {
   const d = await readJson(context.request);
   if (!d || !STATUSES.has(d.status) || !Number.isInteger(d.id)) return json({ error: "Некорректные данные" }, 400);
   await context.env.DB.prepare("UPDATE leads SET status = ? WHERE id = ?").bind(d.status, d.id).run();
+  sheetsPush(context, "lead", { id: d.id, status: d.status });
   return json({ ok: true });
 }

@@ -3,10 +3,12 @@ import {
   json, readJson, normEmail, EMAIL_RE, hashPassword, createSession, sessionCookie,
   clientKey, attemptsCount, addAttempt, adminEmail, logEvent
 } from "../../../server/auth.js";
+import { sheetsPush } from "../../../server/sheets.js";
 
 const TAKEN = "Этот email уже зарегистрирован. Войдите в аккаунт.";
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   if (!env.DB) return json({ error: "База данных не подключена. Попробуйте позже." }, 503);
   const d = await readJson(request);
   if (!d) return json({ error: "Некорректный запрос" }, 400);
@@ -49,5 +51,8 @@ export async function onRequestPost({ request, env }) {
   await addAttempt(env, key);
   const token = await createSession(env, userId);
   await logEvent(env, { type: "register", userId });
+  const now = new Date().toISOString();
+  sheetsPush(context, "user", { id: userId, name, email, role: "user", created_at: now, last_login_at: now });
+  sheetsPush(context, "event", { type: "register", user_id: userId, email });
   return json({ ok: true, user: { name, email, role: "user" }, redirect: "/app" }, 201, { "Set-Cookie": sessionCookie(token) });
 }

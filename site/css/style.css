@@ -501,3 +501,34 @@ body.admin .header .badge{margin-left:4px}
 @media (min-width:1061px) and (max-width:1340px){.nav .nav-cta{display:none}}
 @media (min-width:1061px) and (max-width:1200px){.navlinks a{padding:9px 9px;font-size:14.5px}.nav{gap:12px}}
 @media (min-width:1341px){.header .wrap{max-width:1320px}}
+
+/* ===== Профиль и избранное ★ ===== */
+.fav{width:auto;height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);white-space:nowrap}
+.fav:hover{background:rgba(255,255,255,.24)}
+.fav.on{background:var(--accent);color:var(--navy);border-color:var(--accent)}
+.fav-link{color:#b58a00;font-size:16px}
+a.avatar{text-decoration:none}
+a.avatar:hover{background:var(--primary);color:#fff}
+.profile-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.profile-head h1{font-size:clamp(26px,4vw,38px);margin:4px 0}
+.profile-head .muted{margin:0;font-size:16px}
+.ph-main{flex:1;min-width:220px}
+.avatar-lg{width:76px;height:76px;font-size:32px}
+.pe-chip{width:52px;height:52px;border-radius:16px;display:inline-grid;place-items:center;font-size:26px;background:var(--primary-soft);margin-right:8px}
+.steps-mini{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.steps-mini span{padding:6px 12px;border-radius:999px;background:var(--surface-2);font-weight:800;font-size:14px;color:var(--ink-2)}
+.steps-mini span.ok{background:var(--mint-soft);color:#1f7a52}
+
+/* ===== Переключатель языка ===== */
+.lang-switch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);flex:none}
+.lang-switch button{min-width:38px;height:30px;padding:0 8px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:.02em}
+.lang-switch button:hover{color:var(--primary)}
+.lang-switch button.on{background:var(--primary);color:#fff}
+.nav .lang-head{margin-left:6px}
+.navlinks .lang-menu{display:none}
+@media (min-width:1061px) and (max-width:1340px){.nav .lang-head{display:none}}
+@media (max-width:1060px){.nav .lang-head{display:none}.navlinks.open .lang-menu{display:inline-flex;align-self:flex-start;margin:8px 12px}}
+footer .lang-switch{background:transparent;border-color:rgba(255,255,255,.2)}
+footer .lang-switch button{color:#c7c7dd}
+footer .lang-switch button.on{background:#fff;color:var(--navy)}
+@media (max-width:420px){.land .nav .brand span{display:none}}

@@ -1,6 +1,10 @@
 // POST /api/lead — сохраняет заявку в базу D1 и (если настроено) пересылает в Telegram.
 // Переменные (необязательно): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
-export async function onRequestPost({ request, env }) {
+import { currentUser } from "../../server/auth.js";
+import { sheetsPush } from "../../server/sheets.js";
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
   let d;
   try { d = await request.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   const clean = (v, n = 300) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, n);
@@ -13,8 +17,10 @@ export async function onRequestPost({ request, env }) {
 
   let saved = false, sent = false;
   if (env.DB) {
-    await env.DB.prepare("INSERT INTO leads (plan, extra, name, phone, grade, comment, code) VALUES (?,?,?,?,?,?,?)")
-      .bind(lead.plan, lead.extra, lead.name, lead.phone, lead.grade, lead.comment, lead.code).run();
+    const user = await currentUser(context);
+    const r = await env.DB.prepare("INSERT INTO leads (plan, extra, name, phone, grade, comment, code, user_id) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(lead.plan, lead.extra, lead.name, lead.phone, lead.grade, lead.comment, lead.code, user ? user.id : null).run();
+    sheetsPush(context, "lead", { id: r.meta.last_row_id, created_at: new Date().toISOString(), ...lead, status: "new", user_id: user ? user.id : "", user_email: user ? user.email : "" });
     saved = true;
   }
   if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {

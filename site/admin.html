@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=14">
+<link rel="stylesheet" href="/css/style.css?v=16">
 </head>
 <body class="admin">
 <header class="header">
@@ -72,6 +72,14 @@
     </div>
 
     <div class="card" style="margin-top:18px">
+      <div class="section-head" style="margin-bottom:10px;align-items:center">
+        <h3 style="margin:0">Google-таблица (аналитика в реальном времени)</h3>
+        <button class="btn btn-primary btn-sm" id="sheetsSync" type="button" disabled>⇪ Выгрузить всё в таблицу</button>
+      </div>
+      <p class="small muted" id="sheetsStatus" style="margin:0">Проверяем подключение…</p>
+    </div>
+
+    <div class="card" style="margin-top:18px">
       <div class="section-head" style="margin-bottom:14px;align-items:center">
         <h3 style="margin:0">Заявки и воронка тестов</h3>
         <button class="btn btn-light btn-sm" id="leadsCsv" type="button">⬇ Заявки CSV</button>
@@ -82,10 +90,10 @@
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="/js/data/prof-1.js?v=14"></script>
-<script src="/js/data/prof-2.js?v=14"></script>
-<script src="/js/data/prof-3.js?v=14"></script>
-<script src="/js/data/prof-4.js?v=14"></script>
-<script src="/js/admin.js?v=14"></script>
+<script src="/js/data/prof-1.js?v=16"></script>
+<script src="/js/data/prof-2.js?v=16"></script>
+<script src="/js/data/prof-3.js?v=16"></script>
+<script src="/js/data/prof-4.js?v=16"></script>
+<script src="/js/admin.js?v=16"></script>
 </body>
 </html>
