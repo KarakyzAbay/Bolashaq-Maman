@@ -1,0 +1,4 @@
+# Скопируйте в .dev.vars для локального запуска (npm run dev). Файл .dev.vars не коммитится.
+# В продакшене эти значения задаются только через: wrangler pages secret put ...
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-me-min-8-chars

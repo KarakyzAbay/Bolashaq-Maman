@@ -1,0 +1,14 @@
+{
+  "name": "bolashaqmaman",
+  "private": true,
+  "description": "BolashaqMaman — профориентация. Статичный сайт + Cloudflare Pages Functions + D1.",
+  "scripts": {
+    "dev": "wrangler pages dev site --port 8788",
+    "db:migrate:local": "wrangler d1 migrations apply bolashaq-db --local",
+    "db:migrate": "wrangler d1 migrations apply bolashaq-db --remote",
+    "deploy": "wrangler pages deploy site --project-name bolashaqmaman --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

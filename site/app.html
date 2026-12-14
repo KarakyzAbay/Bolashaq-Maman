@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BolashaqMaman — профориентация для школьников Казахстана</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Бесплатный психотест и профтест, 100 профессий с «днём из жизни» и зарплатами, вузы Казахстана с пороговыми баллами ЕНТ и учёба за рубежом.">
+<meta name="theme-color" content="#1c2541">
+<meta property="og:title" content="BolashaqMaman — найди профессию, которая тебе подходит">
+<meta property="og:description" content="Психотест + профтест, 100 профессий, вузы Казахстана и зарубежья. Бесплатно.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/logo.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=14">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="header">
+  <div class="wrap nav">
+    <a class="brand" href="#/"><img src="/img/logo.svg" alt="" width="38" height="38"><span>Bolashaq<b>Maman</b></span></a>
+    <nav class="navlinks" aria-label="Основное меню">
+      <a href="#/test" data-nav="test">Тесты</a>
+      <a href="#/professions" data-nav="professions">Профессии</a>
+      <a href="#/unis" data-nav="unis">Вузы РК</a>
+      <a href="#/abroad" data-nav="abroad">За рубежом</a>
+      <a href="#/opps" data-nav="opps">Возможности</a>
+      <a href="#/pricing" data-nav="pricing">Тарифы</a>
+      <a href="#/favorites" class="m-only" data-nav="favorites">❤️ Избранное <span class="fav-count"></span></a>
+      <a href="/admin" class="m-only" id="mAdmin" hidden>Админ-панель</a>
+      <button type="button" class="m-only nav-logout" data-act="logout">Выйти</button>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="#/results">Мои результаты</a>
+    <a class="fav-link" href="#/favorites" data-nav="favorites" aria-label="Избранные профессии" title="Избранное">❤️<span class="fav-count"></span></a>
+    <div class="user-box" id="userBox"></div>
+    <button class="menu-btn" id="menuBtn" aria-label="Меню" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer id="footer"></footer>
+<nav class="tabbar" aria-label="Меню">
+  <a href="#/" data-nav="" aria-label="Главная"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Главная</a>
+  <a href="#/test" data-nav="test"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>Тест</a>
+  <a href="#/professions" data-nav="professions"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span>Профессии</a>
+  <a href="#/unis" data-nav="unis"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg></span>Вузы</a>
+  <a href="#/pricing" data-nav="pricing"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>Тарифы</a>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">Для работы сайта включите JavaScript.</p></noscript>
+<script src="/js/config.js?v=14"></script>
+<script src="/js/data/tests.js?v=14"></script>
+<script src="/js/data/prof-1.js?v=14"></script>
+<script src="/js/data/prof-2.js?v=14"></script>
+<script src="/js/data/prof-3.js?v=14"></script>
+<script src="/js/data/prof-4.js?v=14"></script>
+<script src="/js/data/universities.js?v=14"></script>
+<script src="/js/data/abroad.js?v=14"></script>
+<script src="/js/data/opportunities.js?v=14"></script>
+<script src="/js/legal.js?v=14"></script>
+<script src="/js/app.js?v=14"></script>
+</body>
+</html>

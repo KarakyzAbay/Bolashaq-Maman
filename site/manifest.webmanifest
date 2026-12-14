@@ -1,0 +1,13 @@
+{
+  "name": "BolashaqMaman — профориентация",
+  "short_name": "BolashaqMaman",
+  "description": "Психотест, профтест, 100 профессий, вузы Казахстана и зарубежья",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#f8f7f3",
+  "theme_color": "#1c2541",
+  "lang": "ru",
+  "icons": [
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,9 @@
+name = "bolashaqmaman"
+pages_build_output_dir = "site"
+compatibility_date = "2025-11-01"
+
+[[d1_databases]]
+binding = "DB"                     # в коде: env.DB
+database_name = "bolashaq-db"
+database_id = "c003c514-c048-4f65-8a12-e84f7c8a5d05"
+migrations_dir = "migrations"      # схема базы: migrations/*.sql

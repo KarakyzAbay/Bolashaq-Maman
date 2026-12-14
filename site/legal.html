@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Документы — BolashaqMaman</title>
+<meta name="theme-color" content="#1c2541">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=14">
+</head>
+<body>
+<header class="header">
+  <div class="wrap nav">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="38" height="38"><span>Bolashaq<b>Maman</b></span></a>
+    <nav style="margin-left:auto;display:flex;gap:6px">
+      <a class="btn btn-ghost btn-sm" href="#offer">Оферта</a>
+      <a class="btn btn-ghost btn-sm" href="#privacy">Конфиденциальность</a>
+    </nav>
+  </div>
+</header>
+<main id="main"></main>
+<script src="/js/config.js?v=14"></script>
+<script src="/js/legal.js?v=14"></script>
+<script>
+(function () {
+  function show() {
+    var key = location.hash.replace("#", "") === "privacy" ? "privacy" : "offer", L = window.LEGAL[key];
+    document.title = L.title + " — BolashaqMaman";
+    document.getElementById("main").innerHTML = '<section class="section-sm"><div class="wrap doc" style="max-width:820px"><span class="eyebrow">Документ</span><h1 style="margin-top:8px;font-size:clamp(26px,4vw,38px)">' + L.title + '</h1><p class="tiny">Редакция от ' + L.updated + '</p><div class="card">' + L.body() + '</div><p style="margin-top:18px"><a class="btn btn-light" href="/">← На главную</a></p></div></section>';
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+</body>
+</html>
