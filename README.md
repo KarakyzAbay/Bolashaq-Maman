@@ -2,6 +2,9 @@
 
 Живой сайт: https://bolashaqmaman.pages.dev (Cloudflare Pages + Pages Functions + база D1, бесплатный тариф)
 
+- **Передача проекта новому владельцу** — [HANDOVER.md](HANDOVER.md)
+- **Контекст для Claude Code** (архитектура, команды, правила) — [CLAUDE.md](CLAUDE.md)
+
 ## Адреса
 | Адрес | Что это | Кто видит |
 |---|---|---|
