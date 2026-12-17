@@ -58,6 +58,7 @@ async function loadMe() {
     if (!r.ok) return;
     ME = (await r.json()).user;
   } catch (e) { return; }
+  if (window.ACCOUNT.use(ME.id)) { T = null; render(true); } // в браузере лежали данные другого аккаунта
   const box = $("#userBox");
   if (box && ME) {
     box.innerHTML = `<a class="avatar" href="#/profile" title="${esc(tr("Мой профиль ·"))} ${esc(ME.name)}" aria-label="${esc(tr("Мой профиль"))}">${esc((ME.name || "?").trim().charAt(0).toUpperCase())}</a>${ME.role === "admin" ? `<a class="btn btn-ghost btn-sm" href="/admin">${tr("Админка")}</a>` : ""}<button type="button" class="btn btn-light btn-sm" data-act="logout">${tr("Выйти")}</button>`;
@@ -67,6 +68,7 @@ async function loadMe() {
 }
 async function logout() {
   try { await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" } }); } catch (e) {}
+  window.ACCOUNT.clear();
   location.replace("/");
 }
 
@@ -168,27 +170,25 @@ function toggleFav(id) {
   postJson("/api/me/favorites", { id, on }).then(d => { store.set("favs", d.favorites); if (PROFILE) PROFILE.favorites = d.favorites; })
     .catch(() => toast(tr("Не удалось сохранить в аккаунте — проверь интернет")));
 }
-// Ответы тестов в аккаунт (null — тест не пройден или сброшен).
+// Ответы тестов в аккаунт (null — тест не пройден или сброшен). dirty — ещё не сохранено на сервере.
 function pushResults() {
   const psy = store.get("psy", null), career = store.get("career", null);
   const okP = Array.isArray(psy) && psy.length === 15 && psy.every(v => v >= 1 && v <= 5);
   const okC = Array.isArray(career) && career.length === 15 && career.every(v => /^[RIASEC]$/.test(v));
-  postJson("/api/me/results", { psy: okP ? psy : null, career: okC ? career : null }, "PUT").catch(() => {});
+  store.set("dirty", 1);
+  // uid: если в соседней вкладке уже вошёл другой человек, сервер не запишет ему чужие ответы
+  return postJson("/api/me/results", { psy: okP ? psy : null, career: okC ? career : null, uid: ME ? ME.id : +window.ACCOUNT.uid() || null }, "PUT").then(() => store.del("dirty")).catch(() => {});
 }
-// При входе: объединяем избранное с этого устройства и из аккаунта, подтягиваем результаты тестов.
+// Главное хранилище — аккаунт на сервере, браузер держит копию.
 let PROFILE = null;
 async function syncAccount() {
   let d;
   try { const r = await fetch("/api/me/profile", { cache: "no-store" }); if (!r.ok) return; d = await r.json(); } catch (e) { return; }
   PROFILE = d;
-  const local = favs().filter(id => PMAP[id]), server = d.favorites || [];
-  const extra = local.filter(id => !server.includes(id));
-  store.set("favs", server.concat(extra));
-  if (extra.length) postJson("/api/me/favorites", { ids: extra }).then(x => { store.set("favs", x.favorites); PROFILE.favorites = x.favorites; }).catch(() => {});
-  const sr = d.results || {}, hasLocal = !!store.get("career", null) || !!store.get("psy", null);
-  if (!hasLocal && (sr.psy || sr.career)) { if (sr.psy) store.set("psy", sr.psy); if (sr.career) store.set("career", sr.career); }
-  else if (hasLocal && JSON.stringify([store.get("psy", null), store.get("career", null)]) !== JSON.stringify([sr.psy || null, sr.career || null])) pushResults();
-  render(true);
+  store.set("favs", d.favorites || []);
+  if (store.get("dirty", 0)) pushResults();
+  else ["psy", "career"].forEach(k => { const v = (d.results || {})[k]; if (v) store.set(k, v); else store.del(k); });
+  if (!/^#\/test\/(psy|career)/.test(location.hash)) render(true); // во время теста экран не трогаем
 }
 
 /* ---------- pieces ---------- */
@@ -354,28 +354,36 @@ pages.testRun = (kind) => {
     <p class="tiny center" style="margin-top:16px">${isPsy ? tr("Модель «Большой пятёрки» (адаптация TIPI, Gosling et al., 2003)") : tr("Методика интересов Дж. Холланда (RIASEC)")}</p>
   </div></div>`;
 };
+// Один клик — только выбор ответа. Дальше человек идёт сам, кнопкой «Далее».
 function answer(v) {
   T.ans[T.i] = T.kind === "psy" ? +v : v;
   store.set(T.kind + "_progress", T);
-  render();
-  setTimeout(() => next(), 260);
+  $$("[data-act=ans]").forEach(b => { const on = b.dataset.v === String(v); b.classList.toggle("sel", on); b.setAttribute("aria-checked", on); });
+  $("[data-act=next]").disabled = false;
 }
+function step(i) { T.i = i; store.set(T.kind + "_progress", T); render(); scrollTo({ top: 0, behavior: "instant" }); }
 function next() {
-  const n = T.ans.length;
   if (T.ans[T.i] == null) return;
-  if (T.i < n - 1) { T.i++; store.set(T.kind + "_progress", T); render(); return; }
+  if (T.i < T.ans.length - 1) { step(T.i + 1); return; }
   store.set(T.kind, T.ans); store.del(T.kind + "_progress"); pushResults();
   const kind = T.kind; T = null;
   track(kind + "_done");
-  if (kind === "psy") {
-    if (!careerResult()) { toast(tr("Психотест пройден! Теперь — профтест")); location.hash = "#/test/career"; }
-    else location.hash = "#/results";
-  } else {
-    if (!psyResult()) { toast(tr("Профтест пройден! Для точности пройди психотест")); }
-    location.hash = "#/results";
-  }
+  location.hash = kind === "psy" ? "#/test/done" : "#/results";
 }
-function prev() { if (T.i > 0) { T.i--; render(); } }
+function prev() { if (T.i > 0) step(T.i - 1); }
+
+// Экран после психотеста: результат и выбор, что делать дальше.
+pages.testDone = () => {
+  const psy = psyResult(); if (!psy) return pages.test();
+  const career = !!careerResult();
+  return `<section class="section-sm"><div class="wrap" style="max-width:760px">
+    <div class="center"><div style="font-size:52px" aria-hidden="true">🎉</div><h1 style="font-size:clamp(28px,4vw,40px)">${tr("Психотест пройден!")}</h1>
+      <p class="lead muted">${career ? tr("Подборка профессий обновлена с учётом твоего характера.") : tr("Вот твой характер. Чтобы увидеть подходящие профессии, пройди ещё профтест — сейчас или позже.")}</p></div>
+    <div class="card" style="margin:22px 0"><h3>${tr("Твой характер")}</h3>${traits(psy)}</div>
+    <div class="btn-row" style="justify-content:center">${career ? `<a class="btn btn-primary btn-lg" href="#/results">${tr("Смотреть результаты →")}</a>` : `<a class="btn btn-primary btn-lg" href="#/test/career">${tr("Начать профтест")}</a><a class="btn btn-light btn-lg" href="#/">${tr("Пройду позже")}</a>`}</div>
+  </div></section>`;
+};
+const traits = psy => Object.keys(B5).map(k => { const v = psy.big5[k]; return `<div class="trait"><b>${B5[k].name}</b><div class="trait-scale"><span>${B5[k].low}</span><span>${B5[k].high}</span></div><div class="trait-track"><i style="left:${Math.max(4, Math.min(96, v))}%"></i></div><p class="small muted" style="margin:8px 0 0">${v >= 50 ? B5[k].hi : B5[k].lo}</p></div>`; }).join("");
 
 /* ----- results ----- */
 pages.results = () => {
@@ -399,7 +407,7 @@ pages.results = () => {
         <div class="callout" style="margin-top:16px"><b>${t2.emoji} ${t2.name}:</b> ${esc(t2.short)}${tr(". Тебе подходят сферы:")} ${esc(t1.fits)}.</div>
       </div>
       <div class="card"><h3>${tr("Твой характер")}</h3>
-        ${res.psy ? Object.keys(B5).map(k => { const v = res.psy.big5[k]; return `<div class="trait"><b>${B5[k].name}</b><div class="trait-scale"><span>${B5[k].low}</span><span>${B5[k].high}</span></div><div class="trait-track"><i style="left:${Math.max(4, Math.min(96, v))}%"></i></div><p class="small muted" style="margin:8px 0 0">${v >= 50 ? B5[k].hi : B5[k].lo}</p></div>`; }).join("")
+        ${res.psy ? traits(res.psy)
         : `<div class="empty" style="padding:24px"><div class="ee">🧠</div><p>${tr("Пройди психотест, чтобы узнать свой характер и уточнить подборку.")}</p><a class="btn btn-primary" href="#/test/psy">${tr("Пройти психотест")}</a></div>`}
       </div>
     </div>
@@ -437,7 +445,7 @@ pages.professions = (q) => {
 
 /* ----- profile ----- */
 const LEAD_ST = { new: [tr("Новая — скоро ответим"), "b-accent"], contacted: [tr("Мы связались с тобой"), "b-primary"], paid: [tr("Оплачено"), "b-mint"], done: [tr("Услуга оказана"), "b-mint"], rejected: [tr("Отменена"), ""] };
-const fmtDay = s => s ? new Date(String(s).replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? "" : "Z")).toLocaleDateString(I18N.locale, { day: "numeric", month: "long", year: "numeric" }) : "—";
+const fmtDay = s => s ? I18N.date(new Date(String(s).replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? "" : "Z"))) : "—";
 pages.profile = () => `<section class="section-sm"><div class="wrap" id="profileRoot" style="max-width:1080px">${PROFILE ? profileHtml(PROFILE) : `<div class="card"><p class="muted" style="margin:0">${tr("Загружаем профиль…")}</p></div>`}</div></section>`;
 async function loadProfile() {
   try {
@@ -793,12 +801,17 @@ function setQuery(key, val) {
 }
 const TITLES = { "": tr("Профориентация для школьников Казахстана"), test: tr("Тесты"), results: tr("Мои результаты"), professions: tr("100 профессий"), compare: tr("Сравнение профессий"), favorites: tr("Избранное"), profile: tr("Мой профиль"), unis: tr("Вузы Казахстана"), abroad: tr("Учёба за рубежом"), opps: tr("Возможности"), pricing: tr("Тарифы") };
 
+// Открытая вкладка профессии; после смены языка восстанавливается из I18N.state.
+let TAB = (window.I18N && I18N.state && I18N.state.tab) || {};
+function setTab(v) { $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === v)); $$(".tabpane").forEach(p => p.hidden = p.dataset.pane !== v); }
+window.addEventListener("bm:lang", e => { e.detail.tab = TAB; });
 let lastRoute = null; // null — чтобы первая отрисовка тоже считалась сменой страницы (page_view)
 function render(keepScroll) {
   const { parts, q } = parse(), [a, b] = parts;
   let html, title = TITLES[a || ""] || "";
   if (!a) html = pages.home();
   else if (a === "test" && (b === "psy" || b === "career")) { html = pages.testRun(b); title = b === "psy" ? tr("Психотест") : tr("Профориентационный тест"); }
+  else if (a === "test" && b === "done") { html = pages.testDone(); title = tr("Психотест"); }
   else if (a === "test") html = pages.test();
   else if (a === "results") html = pages.results();
   else if (a === "professions") html = pages.professions(q);
@@ -820,6 +833,7 @@ function render(keepScroll) {
   const focusId = document.activeElement && document.activeElement.id;
   const caret = focusId && document.activeElement.selectionStart;
   main.innerHTML = html + cmpTray(a || "");
+  if (a === "p" && TAB.page === b) setTab(TAB.v); // перерисовка не сбрасывает открытую вкладку
   document.title = (title ? title + " — " : "") + "BolashaqMaman";
   const route = a || "";
   $$("[data-nav]").forEach(l => l.classList.toggle("active", l.dataset.nav === route || (l.dataset.nav === "professions" && route === "p") || (l.dataset.nav === "unis" && route === "u") || (l.dataset.nav === "test" && route === "results")));
@@ -874,8 +888,7 @@ document.addEventListener("click", e => {
     case "lvl": setQuery("lvl", v); break;
     case "fav": toggleFav(v); break;
     case "tab":
-      $$(".tab").forEach(t => t.classList.toggle("on", t === el));
-      $$(".tabpane").forEach(p => p.hidden = p.dataset.pane !== v);
+      TAB = { page: parse().parts[1], v }; setTab(v);
       { const tabs = $(".tabs"); const y = tabs.getBoundingClientRect().top + scrollY - 80; if (scrollY > y) scrollTo({ top: y, behavior: "smooth" }); }
       break;
     case "order": orderForm(el.dataset.plan, v); break;
@@ -900,6 +913,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeModal();
   if (T && /^#\/test\/(psy|career)/.test(location.hash) && !$("#modal")) {
+    if (e.key === "Enter" && e.target.closest("button,a")) return; // кнопка сработает сама
     if (e.key === "ArrowRight" || e.key === "Enter") { if (T.ans[T.i] != null) next(); }
     else if (e.key === "ArrowLeft") prev();
     else if (/^[1-5]$/.test(e.key) && T.kind === "psy") answer(e.key);
@@ -916,12 +930,16 @@ function shell() {
   const team = (C.team || []).map(t => `<li><a href="https://t.me/${t}" target="_blank" rel="noopener">@${t}</a></li>`).join("");
   $("#footer").innerHTML = `<div class="wrap"><div class="foot">
     <div><a class="brand" href="#/"><img src="/img/logo.svg" alt="" width="38" height="38"><span>Bolashaq<b>Maman</b></span></a><p style="margin-top:14px;max-width:300px">${tr("Помогаем школьникам и студентам Казахстана выбрать профессию осознанно — до поступления.")}</p></div>
-    <div><h4>${tr("Платформа")}</h4><ul><li><a href="#/test">${tr("Тесты")}</a></li><li><a href="#/professions">${tr("100 профессий")}</a></li><li><a href="#/unis">${tr("Вузы Казахстана")}</a></li><li><a href="#/abroad">${tr("Учёба за рубежом")}</a></li><li><a href="#/opps">${tr("Возможности")}</a></li></ul></div>
+    <div><h4>${tr("Платформа")}</h4><ul><li><a href="#/test">${tr("Тесты")}</a></li><li><a href="#/professions">${tr("100 профессий")}</a></li><li><a href="#/unis">${tr("Вузы Казахстана")}</a></li><li><a href="#/abroad">${tr("Учёба за рубежом")}</a></li><li><a href="#/opps">${tr("Возможности")}</a></li><li><a href="/project">${tr("О проекте")}</a></li><li><a href="/about">${tr("О нас")}</a></li><li><a href="/news">${tr("Новости")}</a></li><li><a href="/contacts">${tr("Контакты")}</a></li></ul></div>
     <div><h4>${tr("Услуги")}</h4><ul><li><a href="#/pricing">Career Pack</a></li><li><a href="#/pricing">${tr("Менторы")}</a></li><li><a href="#/pricing">${tr("Поступление за рубеж")}</a></li></ul></div>
     <div><h4>${tr("Связаться")}</h4><ul>${contacts || `<li><a href="#/pricing">${tr("Оставить заявку")}</a></li>`}</ul>${team ? `<h4 style="margin-top:18px">${tr("Команда")}</h4><ul>${team}</ul>` : ""}</div>
   </div><div class="foot-bottom"><span>© ${year} BolashaqMaman${C.legal ? " · " + esc(C.legal) : ""}</span><span><a href="#/offer">${tr("Публичная оферта")}</a> · <a href="#/privacy">${tr("Политика конфиденциальности")}</a></span><span>${tr("Данные о зарплатах и баллах — ориентир.")}</span><div class="lang-switch" data-lang-switch></div></div></div>`;
   if (C.cfAnalyticsToken) { const s = document.createElement("script"); s.defer = true; s.src = "https://static.cloudflareinsights.com/beacon.min.js"; s.setAttribute("data-cf-beacon", JSON.stringify({ token: C.cfAnalyticsToken })); document.body.appendChild(s); }
 }
+// Кеш без владельца (старая версия сайта) не показываем: он мог остаться от другого человека.
+if (!window.ACCOUNT.uid()) window.ACCOUNT.clear();
+// В соседней вкладке вошли в другой аккаунт или вышли — обновляемся.
+window.addEventListener("storage", e => { if (e.key === "bm_uid") location.reload(); });
 shell();
 track("visit", true);
 render();

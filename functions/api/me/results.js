@@ -1,4 +1,4 @@
-// PUT /api/me/results {psy, career} — сохранить ответы тестов в аккаунте (null — удалить).
+// PUT /api/me/results {psy, career, uid?} — сохранить ответы тестов в аккаунте (null — удалить).
 import { json, readJson, currentUser } from "../../../server/auth.js";
 import { sheetsPush } from "../../../server/sheets.js";
 
@@ -17,6 +17,7 @@ export async function onRequestPut(context) {
   if (!user) return json({ error: "Не выполнен вход", code: "auth" }, 401);
   const d = await readJson(context.request);
   if (!d || !("psy" in d) || !("career" in d) || !okPsy(d.psy) || !okCareer(d.career)) return json({ error: "Некорректные ответы теста" }, 400);
+  if (d.uid != null && d.uid !== user.id) return json({ error: "Открыт другой аккаунт", code: "other_user" }, 409);
   const c = code(d.career);
   await context.env.DB.prepare(
     `INSERT INTO user_results (user_id, psy, career, code, updated_at) VALUES (?, ?, ?, ?, datetime('now'))

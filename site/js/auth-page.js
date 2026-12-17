@@ -14,7 +14,7 @@ const y = document.getElementById("year"); if (y) y.textContent = new Date().get
     if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem("bm_sid", sid); }
     if (sessionStorage.getItem("bm_ev_visit")) return;
     sessionStorage.setItem("bm_ev_visit", "1");
-    fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "visit", sid }), keepalive: true }).catch(() => {});
+    fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "visit", sid, payload: document.body.dataset.page || "login" }), keepalive: true }).catch(() => {});
   } catch (e) { /* статистика не важнее входа */ }
 })();
 
@@ -75,7 +75,7 @@ form.addEventListener("submit", async ev => {
     return;
   }
   const body = mode === "register"
-    ? { name: d.name.trim(), email: d.email.trim(), password: d.password, consent: d.consent }
+    ? { name: d.name.trim(), email: d.email.trim(), password: d.password, consent: d.consent, src: document.body.dataset.page || "" }
     : { email: d.email.trim(), password: d.password };
 
   btnText = btn.textContent;
@@ -89,6 +89,7 @@ form.addEventListener("submit", async ev => {
     btn.disabled = false; btn.textContent = btnText; return;
   }
   if (r.ok && data.redirect) {
+    if (data.user && window.ACCOUNT) window.ACCOUNT.use(data.user.id); // данные прошлого аккаунта в этом браузере не нужны
     // Старые ссылки вида /#/p/... ведут на ту же страницу внутри приложения.
     const keep = data.redirect === "/app" && /^#\/[\w\-/?=&%.]*$/.test(location.hash) ? location.hash : "";
     location.replace(data.redirect + keep);

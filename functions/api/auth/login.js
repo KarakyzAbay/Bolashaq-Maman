@@ -57,7 +57,7 @@ export async function onRequestPost(context) {
     sheetsPush(context, "event", { type: "login", user_id: u.id, email: u.email });
   }
   return json(
-    { ok: true, user: { name: u.name, email: u.email, role: u.role }, redirect: u.role === "admin" ? "/admin" : "/app" },
+    { ok: true, user: { id: u.id, name: u.name, email: u.email, role: u.role }, redirect: u.role === "admin" ? "/admin" : "/app" },
     200, { "Set-Cookie": sessionCookie(token) }
   );
 }

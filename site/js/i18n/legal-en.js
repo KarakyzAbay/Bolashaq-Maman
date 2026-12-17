@@ -37,7 +37,7 @@ window.LEGAL = {
   },
   privacy: {
     title: "Privacy Policy",
-    updated: "12 December 2026",
+    updated: "17 December 2026",
     body: () => `
   <p>This Policy has been prepared in accordance with the Law of the Republic of Kazakhstan "On Personal Data and Their Protection" and describes what data the BolashaqMaman website collects and how it is used.</p>
   <h3>1. What data we collect</h3>
@@ -48,7 +48,7 @@ window.LEGAL = {
   <h3>2. Test results and favourites</h3>
   <p>Your answers to the personality test and the career test, your interest code and your favourite professions are saved in your account, so they are available on any device and in "My profile". You can delete your results with the "Retake tests" button and remove professions from your favourites.</p>
   <h3>3. Cookies</h3>
-  <p>The website uses one technical cookie — to keep you signed in for 7 days. There are no advertising or third-party tracking cookies.</p>
+  <p>The website uses one technical cookie — to keep you signed in for 7 days. There are no advertising cookies. The Contacts page includes a Google map: when it is shown, Google may use its own cookies under its own policy.</p>
   <h3>4. Why</h3>
   <p>To give you access to the service, contact you about your request, agree and provide the service, and improve the website based on statistics. We do not sell or transfer data to third parties for advertising.</p>
   <h3>5. Where and how long data is stored</h3>

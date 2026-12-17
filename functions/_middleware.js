@@ -10,7 +10,7 @@ const home = u => (u.role === "admin" ? "/admin" : "/app");
 const redirect = to => new Response(null, { status: 302, headers: { Location: to, "Cache-Control": "no-store" } });
 
 const FORBIDDEN_HTML = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Нет доступа — BolashaqMaman</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/style.css?v=16"></head>
+<title>Нет доступа — BolashaqMaman</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/style.css?v=18"></head>
 <body><main class="auth-wrap"><div class="card auth-card center"><div style="font-size:52px">🔒</div><h1 style="font-size:28px">Нет доступа</h1>
 <p class="muted" style="font-size:17px">Эта страница доступна только администраторам BolashaqMaman.</p>
 <a class="btn btn-primary btn-lg btn-block" href="/app">Вернуться в приложение</a></div></main></body></html>`;

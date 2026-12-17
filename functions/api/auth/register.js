@@ -50,9 +50,10 @@ export async function onRequestPost(context) {
 
   await addAttempt(env, key);
   const token = await createSession(env, userId);
-  await logEvent(env, { type: "register", userId });
+  const src = ["home", "school", "students"].includes(d.src) ? d.src : null; // с какого лендинга пришёл
+  await logEvent(env, { type: "register", userId, payload: src });
   const now = new Date().toISOString();
   sheetsPush(context, "user", { id: userId, name, email, role: "user", created_at: now, last_login_at: now });
-  sheetsPush(context, "event", { type: "register", user_id: userId, email });
-  return json({ ok: true, user: { name, email, role: "user" }, redirect: "/app" }, 201, { "Set-Cookie": sessionCookie(token) });
+  sheetsPush(context, "event", { type: "register", user_id: userId, email, payload: src || "" });
+  return json({ ok: true, user: { id: userId, name, email, role: "user" }, redirect: "/app" }, 201, { "Set-Cookie": sessionCookie(token) });
 }

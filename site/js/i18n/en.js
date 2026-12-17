@@ -509,5 +509,13 @@ window.I18N_DICT = {
   "✓ Пройден": "✓ Done",
   "🎉 Результаты готовы!": "🎉 Your results are ready!",
   "Результаты тестов и избранное сохраняются в твоём аккаунте — их видно на любом устройстве и в разделе «Мой профиль». Тесты можно в любой момент пройти заново.": "Your test results and favourites are saved in your account, so you can see them on any device and in \"My profile\". You can retake the tests at any time.",
-  "Отвечай честно и не думай долго — здесь нет правильных и неправильных ответов. Результаты сохранятся в твоём профиле.": "Answer honestly and don't overthink it: there are no right or wrong answers. Your results will be saved in your profile."
+  "Отвечай честно и не думай долго — здесь нет правильных и неправильных ответов. Результаты сохранятся в твоём профиле.": "Answer honestly and don't overthink it: there are no right or wrong answers. Your results will be saved in your profile.",
+  "О проекте": "Project",
+  "О нас": "About us",
+  "Новости": "News",
+  "Контакты": "Contacts",
+  "Психотест пройден!": "The personality test is done!",
+  "Подборка профессий обновлена с учётом твоего характера.": "Your list of professions now takes your character into account.",
+  "Вот твой характер. Чтобы увидеть подходящие профессии, пройди ещё профтест — сейчас или позже.": "This is your character. To see professions that suit you, take the career test too, now or later.",
+  "Пройду позже": "I'll do it later"
 };
