@@ -1,0 +1,4 @@
+# Лендинги живут на отдельном сайте (папка landing/). Старые адреса ведут туда.
+/school https://bolashaqmaman-landing.pages.dev/ 302
+/parents https://bolashaqmaman-landing.pages.dev/parents 302
+/students https://bolashaqmaman-landing.pages.dev/students 302

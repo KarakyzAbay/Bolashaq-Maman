@@ -102,7 +102,7 @@
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-set-lang]"); if (b) setLang(b.getAttribute("data-set-lang")); });
 
-  var V = "18";
+  var V = "20";
   window.I18N = {
     lang: lang, langs: LANGS, locale: LANGS[lang].locale, t: t, date: date, apply: apply, setLang: setLang, state: state, mountSwitchers: mountSwitchers,
     // Подключить словарь и файлы данных нужного языка (вызывается из <script> во время загрузки страницы).

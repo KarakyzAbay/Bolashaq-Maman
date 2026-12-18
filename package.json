@@ -6,7 +6,9 @@
     "dev": "wrangler pages dev site --port 8788",
     "db:migrate:local": "wrangler d1 migrations apply bolashaq-db --local",
     "db:migrate": "wrangler d1 migrations apply bolashaq-db --remote",
-    "deploy": "wrangler pages deploy site --project-name bolashaqmaman --branch main"
+    "deploy": "wrangler pages deploy site --project-name bolashaqmaman --branch main",
+    "dev:landing": "wrangler pages dev --port 8789 --cwd landing",
+    "deploy:landing": "wrangler pages deploy --project-name bolashaqmaman-landing --branch main --cwd landing"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

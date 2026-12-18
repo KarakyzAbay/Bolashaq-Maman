@@ -7,7 +7,20 @@ const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
 const form = document.querySelector("form[data-auth]");
 const y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
 
-// Визит на лендинг — для воронки «визит → тест → заявка» (без персональных данных).
+// Пришёл с лендинга (отдельный сайт): ?from=сегмент&sid=номер визита. Номер тот же, поэтому человек в статистике один.
+const SEGS = ["school", "parents", "students"];
+(function fromLanding() {
+  const u = new URL(location.href), from = u.searchParams.get("from"), sid = u.searchParams.get("sid") || "";
+  if (!from) return;
+  try {
+    if (SEGS.includes(from)) sessionStorage.setItem("bm_from", from);
+    if (SEGS.includes(from) && /^[a-z0-9]{6,16}$/.test(sid)) { sessionStorage.setItem("bm_sid", sid); sessionStorage.setItem("bm_ev_visit", "1"); } // визит уже записал лендинг
+  } catch (e) { /* без хранилища просто не узнаем источник */ }
+  u.searchParams.delete("from"); u.searchParams.delete("sid"); history.replaceState(null, "", u);
+})();
+const source = () => { try { return sessionStorage.getItem("bm_from"); } catch (e) { return null; } };
+
+// Визит — для воронки «визит → тест → заявка» (без персональных данных).
 (function visit() {
   try {
     let sid = sessionStorage.getItem("bm_sid");
@@ -75,7 +88,7 @@ form.addEventListener("submit", async ev => {
     return;
   }
   const body = mode === "register"
-    ? { name: d.name.trim(), email: d.email.trim(), password: d.password, consent: d.consent, src: document.body.dataset.page || "" }
+    ? { name: d.name.trim(), email: d.email.trim(), password: d.password, consent: d.consent, src: source() || document.body.dataset.page || "" }
     : { email: d.email.trim(), password: d.password };
 
   btnText = btn.textContent;

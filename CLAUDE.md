@@ -46,10 +46,16 @@
 - **Добавил/изменил русский текст — добавь перевод в оба словаря** (иначе покажется русский). Изменил данные — правь все три версии. Проверки: `node scripts/check-i18n.mjs kk|en` (данные), `node scripts/check-dict.mjs kk|en <keys.json>` (словари).
 - Админка (`/admin`) и текст заявки, уходящий команде в WhatsApp, остаются на русском.
 
-## Публичный сайт и лендинги
-- Лендинги по сегментам: `/school`, `/parents`, `/students` — у каждого своё ценностное предложение. Разделы: `/about`, `/project` (бизнес-идея, видео, презентация), `/news`, `/gallery`, `/contacts` (карта Google), `/deck` — слайды для PDF. Все доступны без входа.
-- HTML этих страниц — пустые оболочки с `<body data-page="…">`; верстает `site/js/site-pages.js`, тексты — `site/js/content/{ru,kk,en}.js` (`window.SITE`). **Правишь текст — правь все три файла**, проверка: `node scripts/check-content.mjs`. Новость — новый элемент в начале `news.items`.
-- Какой лендинг привёл человека: `payload` у событий `visit` (страница) и `register` (home/school/students), заявка родителя — `extra = "Лендинг для родителей"`.
+## Лендинги — отдельный сайт (`landing/`)
+- Одностраничные лендинги **не часть продукта**: свой проект Cloudflare Pages `bolashaqmaman-landing`, свои настройки (`landing/wrangler.toml`), свой стиль (фиолетовый + лайм, Unbounded/Onest — как у первого лендинга на Netlify). В `site/` лендинги и ссылки на них не добавлять.
+- `/` — школьники, `/parents` — родители, `/students` — студенты: у каждого сегмента своё ценностное предложение. Всё верстает `landing/public/js/landing.js`, тексты — `js/text/{ru,kk,en}.js` (**правишь один — правь все три**), профессии для интерактива — `js/prof.js` (создаёт `node scripts/landing-data.mjs` из данных продукта).
+- Связь с продуктом: кнопка ведёт на `/?lang=…&from=<сегмент>&sid=…#register` (источник читает `auth-page.js`), заявка родителя и события — в `/api/lead` и `/api/event`. Адрес лендинга разрешён в `functions/_middleware.js` (`LANDING`); сменится домен — поправь там, в `site/_redirects` и `APP` в `landing.js`.
+- Команды: `npm run dev:landing` (http://localhost:8789, рядом нужен `npm run dev`), `npm run deploy:landing`. **Деплоить только с `--cwd landing`**, иначе Wrangler возьмёт настройки и функции продукта. Изменил CSS/JS — увеличь `?v=` в трёх `landing/public/*.html`.
+
+## Публичный сайт (разделы)
+- Разделы: `/about`, `/project` (бизнес-идея, видео, презентация), `/news`, `/gallery`, `/contacts` (карта Google), `/deck` — слайды для PDF. Все доступны без входа.
+- HTML этих страниц — пустые оболочки с `<body data-page="…">`; верстает `site/js/site-pages.js`, тексты — `site/js/content/{ru,kk,en}.js` (`window.SITE`). **Правишь текст — правь все три файла**, проверка (сайт + лендинги): `node scripts/check-content.mjs`. Новость — новый элемент в начале `news.items`.
+- Откуда пришёл человек: `payload` у событий `visit` и `register` (home/school/parents/students), заявка родителя — `extra = "Лендинг для родителей"`.
 - Галерея `site/img/gallery/<lang>/`, видео `site/media/demo-<lang>.mp4`, PDF `site/files/BolashaqMaman-<lang>.pdf` снимает `scripts/capture-media.mjs` с локальной копии. Поменял слайды или вид сайта — переснять.
 - Даты словами — `I18N.date(d)`: браузеры не знают казахских месяцев («2026 M12 17»).
 

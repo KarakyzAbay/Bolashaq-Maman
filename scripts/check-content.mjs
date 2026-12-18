@@ -1,8 +1,9 @@
-// Проверка текстов публичного сайта: content/kk.js и en.js должны совпадать по структуре с ru.js.
+// Проверка текстов сайта (site/js/content) и лендингов (landing/public/js/text): kk.js и en.js должны совпадать по структуре с ru.js.
 // node scripts/check-content.mjs
 import fs from "node:fs";
 import vm from "node:vm";
-const load = l => { const c = { window: {} }; vm.createContext(c); vm.runInContext(fs.readFileSync(new URL(`../site/js/content/${l}.js`, import.meta.url), "utf8"), c); return c.window.SITE; };
+const run = p => { const c = { window: {} }; vm.createContext(c); vm.runInContext(fs.readFileSync(new URL(p, import.meta.url), "utf8"), c); return c.window; };
+const load = l => ({ SITE: run(`../site/js/content/${l}.js`).SITE, LAND: run(`../landing/public/js/text/${l}.js`).LAND[l] });
 const ru = load("ru"); let bad = 0;
 const KEEP = new Set(["id", "icon", "shot", "kind", "date", "link", "tg"]);
 function cmp(a, b, p, lang) {
@@ -20,6 +21,6 @@ function cmp(a, b, p, lang) {
   if (ph(a) !== ph(b)) fail("подстановки не совпадают");
   if (lang === "en" && /[а-яё]/i.test(b)) fail("кириллица: " + b);
 }
-for (const l of ["kk", "en"]) cmp(ru, load(l), "SITE", l);
+for (const l of ["kk", "en"]) cmp(ru, load(l), "тексты", l);
 console.log(bad ? `Ошибок: ${bad}` : "OK: kk и en совпадают со структурой ru");
 process.exit(bad ? 1 : 0);

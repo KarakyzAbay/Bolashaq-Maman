@@ -50,7 +50,7 @@ export async function onRequestPost(context) {
 
   await addAttempt(env, key);
   const token = await createSession(env, userId);
-  const src = ["home", "school", "students"].includes(d.src) ? d.src : null; // с какого лендинга пришёл
+  const src = ["home", "school", "parents", "students"].includes(d.src) ? d.src : null; // с какого лендинга пришёл
   await logEvent(env, { type: "register", userId, payload: src });
   const now = new Date().toISOString();
   sheetsPush(context, "user", { id: userId, name, email, role: "user", created_at: now, last_login_at: now });

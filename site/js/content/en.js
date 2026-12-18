@@ -1,80 +1,10 @@
-/* Public website and landing page copy — English. Same structure as content/ru.js. */
+/* Public website copy — English. Same structure as content/ru.js. */
 window.SITE = {
   nav: { project: "Project", about: "About us", news: "News", gallery: "Gallery", contacts: "Contacts", login: "Log in", start: "Start for free", menu: "Menu" },
-  foot: { about: "We help school and university students in Kazakhstan choose a profession thoughtfully, before they apply.", forWhom: "Who it's for", site: "Website", docs: "Documents", offer: "Public offer", privacy: "Privacy policy" },
+  foot: { about: "We help school and university students in Kazakhstan choose a profession thoughtfully, before they apply.", site: "Website", docs: "Documents", offer: "Public offer", privacy: "Privacy policy" },
 
   home: {
-    segEyebrow: "Who it's for", segTitle: "Pick the page that fits you",
     newsEyebrow: "News", newsTitle: "What's new", allNews: "All news →"
-  },
-  segs: [
-    { id: "school", icon: "🎒", name: "School students", title: "Work out who to become", text: "Two tests in 7 minutes, your top professions and the UNT subjects for each one.", cta: "Page for school students →" },
-    { id: "parents", icon: "👨‍👩‍👧", name: "Parents", title: "Help your child choose", text: "Test results, a clear admission plan and a session with a specialist.", cta: "Page for parents →" },
-    { id: "students", icon: "🎓", name: "University students", title: "Check your choice", text: "Compare professions, see pay at every career stage and explore a master's abroad.", cta: "Page for university students →" }
-  ],
-
-  lp: {
-    school: {
-      meta: "Who should I become? Career test for school students — BolashaqMaman",
-      eyebrow: "For grades 9–12",
-      h1: "Who will you become?", hl: "Find out in 7 minutes",
-      lead: "Take two free tests and get a list of professions that suit you, along with the UNT subjects, universities and salaries.",
-      trust: [["7 min", "for both tests"], ["100", "professions in the catalogue"], ["0 ₸", "tests and catalogue"]],
-      painsTitle: "Sound familiar?",
-      pains: ["It's time to pick UNT subjects, but you haven't picked a profession", "Parents, teachers and friends all give different advice", "It's unclear what people actually do at work all day"],
-      gainsTitle: "What you get",
-      gains: [["Your top professions", "With a match percentage based on your interests, character and values."], ["UNT subjects", "See right away which two profile subjects each profession needs."], ["A day in the life", "A specialist's working day hour by hour, with the routine, pros and cons."], ["Universities and scores", "32 universities in Kazakhstan: UNT threshold, grant, tuition, dorms."]],
-      shot: "results", shotTitle: "This is what your result looks like", shotText: "Your interest code, character traits and matching professions. Everything is saved in your profile.",
-      stepsTitle: "How it works",
-      steps: [["Create an account", "All you need is a name, an email and a password."], ["Take two tests", "15 statements about character and 15 situations about interests."], ["Explore and compare", "Open professions, compare them and save your favourites."]],
-      faqTitle: "Frequently asked questions",
-      faq: [["Is it really free?", "Yes. The tests, the profession catalogue and the universities are free. Only personal services are paid: a consultation and a mentor."], ["How accurate is the test?", "It is based on Holland's method and the Big Five model. It is a guide, not a verdict: it shows which fields to explore first."], ["What if I already know what I want?", "Check yourself: look at the match percentage, the downsides and the scores you need."]],
-      formTitle: "Start right now", formSub: "Free, takes less than a minute",
-      ctaTitle: "Find out which profession suits you", ctaText: "Two tests, 7 minutes, free.", cta: "Take the test"
-    },
-    parents: {
-      meta: "Help your child choose a profession — BolashaqMaman",
-      eyebrow: "For parents of school students",
-      h1: "Help your child choose a profession", hl: "without pressure or guesswork",
-      lead: "Your child takes the tests, and a specialist goes through the results with you. You leave with 3 suitable professions, universities that match the scores and a UNT study plan.",
-      trust: [["9,900 ₸", "Career Pack, one-off"], ["40 min", "online consultation"], ["7 days", "to ask for a refund"]],
-      painsTitle: "What worries parents",
-      pains: ["Your child says \"I don't know\", and the UNT is getting closer", "It's scary to spend years and money on the wrong degree", "Scores, grants and university requirements are hard to figure out"],
-      gainsTitle: "What's in the Career Pack",
-      gains: [["Test report", "A PDF with the results: your child's interests, character and strengths."], ["3 professions in depth", "What people do, what they earn, the downsides and the prospects."], ["University shortlist", "Universities in Kazakhstan that fit the subjects and expected UNT score."], ["Study plan", "Which subjects to work on and when to submit documents."]],
-      shot: "study", shotTitle: "Admission requirements on one page", shotText: "UNT subjects, threshold scores and universities for every profession. The figures are a guide: check the university's website before applying.",
-      stepsTitle: "How we work",
-      steps: [["Leave a request", "We'll get in touch within a day."], ["Your child takes the tests", "It's free and takes about 7 minutes."], ["Consultation and plan", "We meet online, answer your questions and send the report."]],
-      faqTitle: "Questions from parents",
-      faq: [["Can we start for free?", "Yes. Your child can take the tests and browse the catalogue for free. Leave a request only if you need help."], ["How do we pay?", "After your request we agree on a time and send Kaspi payment details."], ["What if the consultation doesn't help?", "You can ask for a refund within 7 days. The terms are in the public offer."]],
-      formTitle: "Leave a request", formSub: "We reply within a day",
-      ctaTitle: "Let's talk about your child's future", ctaText: "A request commits you to nothing: we'll answer your questions first.", cta: "Leave a request"
-    },
-    students: {
-      meta: "Unsure about your degree? — BolashaqMaman for university students",
-      eyebrow: "For university students and graduates",
-      h1: "Unsure about your degree?", hl: "Check your choice",
-      lead: "Compare your profession with others: salary, demand, career. See where you could move and where to keep studying without starting from scratch.",
-      trust: [["3", "professions in one comparison"], ["12", "countries for a master's"], ["100", "professions with salaries"]],
-      painsTitle: "Is this you?",
-      pains: ["You're in your third year and realise it isn't for you", "You don't know what beginners earn or how income grows", "You want a master's abroad but don't know where to start"],
-      gainsTitle: "How BolashaqMaman helps",
-      gains: [["Honest comparison", "Up to 3 professions side by side: income, study time, pros and cons."], ["Career ladder", "What a beginner, an experienced specialist and an expert earn, in tenge."], ["Master's abroad", "Exams, documents, scholarships and deadlines for 12 countries."], ["Talk to a mentor", "60 minutes with a working professional for 4,990 ₸."]],
-      shot: "compare", shotTitle: "Comparing professions", shotText: "The best value in each row is highlighted in green, so you can see where income is higher and study is shorter.",
-      stepsTitle: "How it works",
-      steps: [["Create an account", "Free, takes less than a minute."], ["Take the tests", "See how well your degree suits you."], ["Compare your options", "Choose a profession, a country to study in or a session with a mentor."]],
-      faqTitle: "Frequently asked questions",
-      faq: [["Is it too late to change direction?", "No. Many skills carry over to neighbouring professions, and the comparison shows where the move is easier."], ["Are there scholarships for a master's?", "Yes. The Opportunities section lists programmes such as Bolashak, Erasmus Mundus and Chevening."], ["Who are the mentors?", "Specialists who work in the profession and speak honestly about it from the inside."]],
-      formTitle: "Check your choice", formSub: "Free, takes less than a minute",
-      ctaTitle: "Better to check now than regret it later", ctaText: "The tests and the comparison are free.", cta: "Compare professions"
-    }
-  },
-  lead: {
-    child: "Your child's grade", name: "Your name", phone: "WhatsApp / phone", question: "What worries you? (optional)",
-    consent: "I accept the {offer} and consent to the processing of personal data under the {privacy}.", offer: "offer", privacy: "privacy policy",
-    send: "Send request", sending: "Sending…", okTitle: "Request sent", okText: "We'll contact you within a day. If you prefer, message us right away:",
-    errName: "Enter your name, at least 2 characters", errPhone: "Enter the full phone number", errConsent: "We need your consent to process the data", errSend: "Could not send. Message us on WhatsApp or try again.",
-    orTry: "Your child can start on their own:", tryLink: "take the tests for free"
   },
 
   about: {
@@ -125,14 +55,20 @@ window.SITE = {
   ],
 
   news: {
-    meta: "News — BolashaqMaman", eyebrow: "News", h1: "Project news", lead: "What's new in the service.",
+    meta: "Project blog — BolashaqMaman", eyebrow: "News · traction blog", h1: "How BolashaqMaman is growing",
+    lead: "What we launch and what it adds up to in numbers. The data comes from our own site analytics.",
     more: "Open →",
+    kpiTitle: "Totals as of 18 December 2026",
+    kpi: [["105", "visitors"], ["18", "sign-ups"], ["8", "finished the personality test"], ["2", "service requests"]],
+    kpiNote: "Admins are not counted. Sign-ups include the team's own accounts that we used to test the site.",
     items: [
-      { date: "2026-12-17", tag: "Website", title: "Separate pages for school students, parents and university students", text: "Everyone has their own question, and now everyone has their own page. We also added About us, Project, a gallery and a presentation.", link: "/school" },
-      { date: "2026-12-14", tag: "Service", title: "The website now speaks three languages", text: "The interface, tests, 100 professions and 32 universities are available in Kazakh, Russian and English. Switch language at the top of the page.", link: "/" },
-      { date: "2026-12-14", tag: "Service", title: "Personal account is here", text: "Test results and favourite professions are saved in your account and open on any device.", link: "/app#/profile" },
-      { date: "2026-12-12", tag: "Service", title: "You can compare professions", text: "Up to three professions in one table: salary, UNT subjects, study time, pros and cons.", link: "/app#/compare" },
-      { date: "2026-12-09", tag: "Launch", title: "We launched the new BolashaqMaman", text: "Two tests, 100 professions with a \"day in the life\", universities in Kazakhstan with UNT scores and study abroad.", link: "/project" }
+      { date: "2026-12-18", tag: "Traction", title: "First 10 days: 105 visitors and 18 sign-ups", text: "One in six visitors creates an account. Of the 11 people who started the personality test, 8 finished it, and 7 completed the career test. The first 2 requests came in: for a Career Pack and a mentor session. Next we want more people to finish both tests.", link: "/project", stats: [["17%", "of visitors sign up"], ["73%", "finish the personality test"], ["2", "requests"]] },
+      { date: "2026-12-17", tag: "Website", title: "Project sections and bug fixes", text: "We added About us, a Project page with a video and a presentation, a gallery and contacts with a map. We also fixed what early users complained about: a test answer is now picked with the first tap.", link: "/about", stats: [["16", "visitors in a day"], ["6", "sign-ups in a day"]] },
+      { date: "2026-12-15", tag: "Traction", title: "People save professions to favourites", text: "In the first days, 6 people starred 10 professions. Data Scientist is opened most often: 9 views. People clearly want a list for later, so it stays.", link: "/app#/favorites", stats: [["47", "profession views"], ["10", "professions in favourites"]] },
+      { date: "2026-12-14", tag: "Service", title: "The website now speaks three languages", text: "The interface, tests, 100 professions and 32 universities are available in Kazakh, Russian and English. Kazakh was chosen most often, 30 times, which shows the language was needed.", link: "/", stats: [["30", "switches to Kazakh"], ["24", "to English"]] },
+      { date: "2026-12-14", tag: "Service", title: "Personal account is here", text: "Test results and favourite professions are saved in your account and open on any device. Your requests are shown in the profile too.", link: "/app#/profile", stats: [["7", "sign-ups on 14–15 December"]] },
+      { date: "2026-12-12", tag: "Traction", title: "Sign-up and our busiest day", text: "We launched accounts and analytics for the team. That day 34 people visited the site and 5 of them signed up. We also added a side-by-side comparison of up to three professions.", link: "/app#/compare", stats: [["34", "visitors in a day"], ["5", "first sign-ups"]] },
+      { date: "2026-12-09", tag: "Launch", title: "We launched the new BolashaqMaman", text: "Two tests, 100 professions with a day in the life, universities in Kazakhstan with UNT scores and studying abroad. On day one, 13 people opened the site and the first request arrived.", link: "/project", stats: [["13", "visitors on day one"], ["1", "request"]] }
     ]
   },
 

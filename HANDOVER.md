@@ -78,6 +78,7 @@ npx wrangler pages secret put ADMIN_PASSWORD --project-name bolashaqmaman
 ```
 ```powershell
 npx wrangler pages deploy site --project-name bolashaqmaman --branch main
+npx wrangler pages deploy --project-name bolashaqmaman-landing --branch main --cwd landing   # лендинги, отдельный сайт
 ```
 
 **2A.5. Проверка** — пройдите чек-лист в конце этого файла на новом адресе.

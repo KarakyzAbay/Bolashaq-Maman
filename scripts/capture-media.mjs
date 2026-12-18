@@ -13,9 +13,9 @@ const BASE = "http://localhost:8788", W = 1280, H = 800, FPS = 15;
 const EXE = process.env.BROWSER || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const langs = process.argv.slice(2).length ? process.argv.slice(2) : ["ru", "kk", "en"];
 const CAP = {
-  ru: ["Отдельная страница для каждого: школьника, родителя, студента", "Тест об интересах: 15 коротких ситуаций", "Результат: твои интересы, характер и подходящие профессии", "100 профессий с поиском и процентом совпадения", "День из жизни специалиста — по часам", "Где учиться: вузы и баллы ЕНТ", "Сравнение профессий в одной таблице", "Личный кабинет: результаты и избранное", "bolashaqmaman.pages.dev"],
-  kk: ["Әркімге арналған бет: оқушыға, ата-анаға, студентке", "Қызығушылық тесті: 15 қысқа жағдай", "Нәтиже: қызығушылығың, мінезің және сай мамандықтар", "Іздеуі мен сәйкестік пайызы бар 100 мамандық", "Маманның өмірінен бір күн — сағат бойынша", "Қайда оқу керек: ЖОО және ҰБТ баллдары", "Мамандықтарды бір кестеде салыстыру", "Жеке кабинет: нәтижелер мен таңдаулылар", "bolashaqmaman.pages.dev"],
-  en: ["A page for everyone: school student, parent, university student", "Interest test: 15 short situations", "Your result: interests, character and matching professions", "100 professions with search and match percentage", "A day in a specialist's life, hour by hour", "Where to study: universities and UNT scores", "Compare professions in one table", "Personal account: results and favourites", "bolashaqmaman.pages.dev"]
+  ru: ["Регистрация — меньше минуты", "Тест об интересах: 15 коротких ситуаций", "Результат: твои интересы, характер и подходящие профессии", "100 профессий с поиском и процентом совпадения", "День из жизни специалиста — по часам", "Где учиться: вузы и баллы ЕНТ", "Сравнение профессий в одной таблице", "Личный кабинет: результаты и избранное", "bolashaqmaman.pages.dev"],
+  kk: ["Тіркелу — бір минуттан аз", "Қызығушылық тесті: 15 қысқа жағдай", "Нәтиже: қызығушылығың, мінезің және сай мамандықтар", "Іздеуі мен сәйкестік пайызы бар 100 мамандық", "Маманның өмірінен бір күн — сағат бойынша", "Қайда оқу керек: ЖОО және ҰБТ баллдары", "Мамандықтарды бір кестеде салыстыру", "Жеке кабинет: нәтижелер мен таңдаулылар", "bolashaqmaman.pages.dev"],
+  en: ["Sign up in less than a minute", "Interest test: 15 short situations", "Your result: interests, character and matching professions", "100 professions with search and match percentage", "A day in a specialist's life, hour by hour", "Where to study: universities and UNT scores", "Compare professions in one table", "Personal account: results and favourites", "bolashaqmaman.pages.dev"]
 };
 const QUERY = { ru: "врач", kk: "дәрігер", en: "doctor" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -38,7 +38,7 @@ const tab = k => js(`document.querySelector('[data-act=tab][data-v=${k}]').click
 try {
   await cdp("Page.enable"); await cdp("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await goto("/legal");
-  const st = await js(`fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:${JSON.stringify(JSON.stringify({ email: process.env.DEMO_EMAIL, password: process.env.DEMO_PASSWORD }))}}).then(r=>r.status)`);
+  const st = await js(`fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:${JSON.stringify(JSON.stringify({ email: process.env.DEMO_EMAIL, password: process.env.DEMO_PASSWORD }))}}).then(async r=>{const d=await r.json();if(d.user)ACCOUNT.use(d.user.id);return r.status})`); // без ACCOUNT.use приложение сочтёт кеш чужим и сотрёт список сравнения
   if (st !== 200) throw new Error("вход не удался: " + st);
 
   for (const lang of langs) {
@@ -50,8 +50,10 @@ try {
     const cap = i => js(`(() => { let c = document.getElementById('cap'); if (!c) { c = document.createElement('div'); c.id = 'cap'; c.style.cssText = 'position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:9999;background:#1c2541;color:#fff;font:700 24px/1.35 Manrope,sans-serif;padding:14px 26px;border-radius:14px;border-bottom:5px solid #ffd04d;white-space:nowrap'; document.body.appendChild(c); } c.textContent = ${JSON.stringify(CAP[lang][i])}; return 1; })()`);
     const scroll = async (to, sec) => { const from = await js("scrollY"), n = Math.round(sec * FPS); for (let k = 1; k <= n; k++) { const t = k / n, e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; await js(`scrollTo(0, ${Math.round(from + (to - from) * e)}); 1`); await frame(1 / FPS); } };
 
-    // лендинг (картинки ниже экрана грузим сразу, чтобы попали в кадр)
-    await goto("/school"); await js("Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => 0); })).then(() => 1)"); await top(); await cap(0); await frame(2.6); await scroll(620, 1.6); await frame(1.4);
+    // главная страница сайта: её видит только гость, поэтому снимаем без cookie
+    const { cookies } = await cdp("Network.getCookies", { urls: [BASE] }); await cdp("Network.clearBrowserCookies");
+    await goto("/"); await top(); await cap(0); await frame(2.6); await scroll(620, 1.6); await frame(1.4);
+    await cdp("Network.setCookies", { cookies: cookies.map(({ name, value, path, httpOnly, sameSite, expires }) => ({ name, value, path, httpOnly, sameSite, expires, url: BASE })) });
     // приложение: главная
     await goto("/app#/"); await top(); await save("home");
     // тест
